@@ -1,0 +1,1 @@
+export { towerOfHanoi } from "./towerofhanoi";
