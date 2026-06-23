@@ -13,9 +13,11 @@ export function* dfs(nodes: GraphNode[], edges: GraphEdge[], startId: number): G
 
   let ops = 0
 
+  const cloneNodes = () => nodes.map(n => ({ ...n }))
+
   yield {
-    nodes,
-    edges,
+    nodes: cloneNodes(),
+    edges: edges.map(e => ({ ...e })),
     visited: [],
     current: null,
     path: null,
@@ -28,8 +30,8 @@ export function* dfs(nodes: GraphNode[], edges: GraphEdge[], startId: number): G
     ops++
 
     yield {
-      nodes,
-      edges,
+      nodes: cloneNodes(),
+      edges: edges.map(e => ({ ...e })),
       visited: [...visited],
       current: node,
       path: null,
@@ -40,8 +42,8 @@ export function* dfs(nodes: GraphNode[], edges: GraphEdge[], startId: number): G
     for (const neighbor of adj.get(node) ?? []) {
       if (!visited.includes(neighbor)) {
         yield {
-          nodes,
-          edges,
+          nodes: cloneNodes(),
+          edges: edges.map(e => ({ ...e })),
           visited: [...visited],
           current: neighbor,
           path: null,
@@ -52,8 +54,8 @@ export function* dfs(nodes: GraphNode[], edges: GraphEdge[], startId: number): G
         yield* dfsRecursive(neighbor)
 
         yield {
-          nodes,
-          edges,
+          nodes: cloneNodes(),
+          edges: edges.map(e => ({ ...e })),
           visited: [...visited],
           current: node,
           path: null,
@@ -67,8 +69,8 @@ export function* dfs(nodes: GraphNode[], edges: GraphEdge[], startId: number): G
   yield* dfsRecursive(startId)
 
   yield {
-    nodes,
-    edges,
+    nodes: cloneNodes(),
+    edges: edges.map(e => ({ ...e })),
     visited: [...visited],
     current: null,
     path: null,

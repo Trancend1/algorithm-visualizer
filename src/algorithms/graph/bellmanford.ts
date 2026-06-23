@@ -1,5 +1,19 @@
 import type { GraphFrame, GraphNode, GraphEdge } from '../../types'
 
+function reconstructPath(prev: Map<number, number | null>, target: number, startId: number): number[] {
+  const path: number[] = []
+  let node: number | null = target
+  while (node !== null) {
+    path.unshift(node)
+    node = prev.get(node) ?? null
+    if (node === startId) {
+      path.unshift(node)
+      break
+    }
+  }
+  return path
+}
+
 export function* bellmanford(nodes: GraphNode[], edges: GraphEdge[], startId: number): Generator<GraphFrame> {
   const dist = new Map<number, number>()
   const prev = new Map<number, number | null>()
@@ -91,15 +105,26 @@ export function* bellmanford(nodes: GraphNode[], edges: GraphEdge[], startId: nu
     }
   }
 
-  const path = [...visited]
+  const reachableNodes = visited.filter(id => id !== startId && dist.get(id)! < Infinity)
+  const farthestNode = reachableNodes.length > 0
+    ? reachableNodes.reduce((a, b) => (dist.get(a)! > dist.get(b)! ? a : b))
+    : null
+
+  const finalPath = farthestNode !== null
+    ? reconstructPath(prev, farthestNode, startId)
+    : null
+
+  const distSummary = reachableNodes
+    .map(id => `${nodes.find(n => n.id === id)?.label ?? id}:${dist.get(id)}`)
+    .join(', ')
 
   yield {
     nodes,
     edges,
     visited: [...visited],
     current: null,
-    path,
-    narration: `Bellman-Ford complete! Shortest distances found from node ${startId}. No negative cycles.`,
+    path: finalPath,
+    narration: `Bellman-Ford complete! Distances from ${startId}: ${distSummary}. No negative cycles.`,
     meta: { comparisons: nodes.length - 1, operations: ops },
   }
 }

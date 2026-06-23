@@ -31,7 +31,6 @@ export function BarChart({
   height,
 }: BarChartProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-const prevFrameRef = useRef<SortingFrame | null>(null)
 const legendHeight = 24
 const padTop = 8
 const padBottom = 8
@@ -53,7 +52,7 @@ canvas.width = cw * dpr
 canvas.height = ch * dpr
 ctx.scale(dpr, dpr)
 ctx.clearRect(0, 0, cw, ch)
-const { data, highlights } = frame
+const { data, highlights, highlightTypes } = frame
 const n = data.length
 if (n === 0) {
       return
@@ -61,6 +60,12 @@ if (n === 0) {
 const gap = 1
 const barWidth = (width - gap * (n - 1)) / n
 const highlightSet = new Set(highlights)
+const highlightTypeMap = new Map<number, string>()
+if (highlightTypes && highlightTypes.length === highlights.length) {
+  for (let hi = 0; hi < highlights.length; hi++) {
+    highlightTypeMap.set(highlights[hi], highlightTypes[hi])
+  }
+}
 const isSortedPhase =
       frame.narration.includes('sorted') ||
       frame.narration.includes('complete')
@@ -75,13 +80,11 @@ let gradColors = COLOR_GRADIENTS.default
 if (isSortedPhase) {
         gradColors = COLOR_GRADIENTS.sorted
       } else if (highlightSet.has(i)) {
-        const prevFrame = prevFrameRef.current
-if (
-          prevFrame &&
-          prevFrame.highlights.length === 1 &&
-          prevFrame.highlights[0] === i
-        ) {
+        const hType = highlightTypeMap.get(i)
+        if (hType === 'pivot') {
           gradColors = COLOR_GRADIENTS.pivot
+        } else if (hType === 'sorted') {
+          gradColors = COLOR_GRADIENTS.sorted
         } else {
           gradColors = COLOR_GRADIENTS.comparing
         }
@@ -113,8 +116,6 @@ const bh = barHeight
       ctx.closePath()
       ctx.fill()
     }
-
-    prevFrameRef.current = frame
 ctx.fillStyle = 'var(--text)'
     ctx.globalAlpha = 0.5
 ctx.font = '10px var(--sans)'

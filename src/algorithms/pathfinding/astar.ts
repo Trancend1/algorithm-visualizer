@@ -36,6 +36,7 @@ export function* astar(
       frontier: [],
       heuristic: {},
       narration: 'No path found! Start or destination is blocked by a wall',
+      meta: { operations: 0 },
     }
     return
   }
@@ -57,6 +58,7 @@ export function* astar(
   const startH = manhattan(startRow, startCol, endRow, endCol)
   fScore.set(startKey, startH)
   heuristicData[startKey] = { g: 0, h: startH, f: startH }
+  let operations = 0
 
   yield {
     grid: cloneGrid(cellGrid),
@@ -65,6 +67,7 @@ export function* astar(
     current: startKey,
     heuristic: { ...heuristicData },
     narration: `Starting A* from (${startRow}, ${startCol}) to (${endRow}, ${endCol})`,
+    meta: { operations },
   }
 
   while (openSet.length > 0) {
@@ -76,6 +79,7 @@ export function* astar(
 
     const currentKey = openSet.shift()!
     closedSet.push(currentKey)
+    operations++
 
     const [cr, cc] = parseKey(currentKey)
     if (cr !== startRow || cc !== startCol) {
@@ -104,6 +108,7 @@ export function* astar(
         path,
         heuristic: { ...heuristicData },
         narration: `Reached destination! Path length: ${pathLen} steps, ${closedSet.length} nodes explored`,
+        meta: { operations },
       }
       return
     }
@@ -118,6 +123,7 @@ export function* astar(
       current: currentKey,
       heuristic: { ...heuristicData },
       narration: `Exploring (${cr}, ${cc}) — g=${currentG}, h=${currentH}, f=${currentF}`,
+      meta: { operations },
     }
 
     for (const [dr, dc] of DIRS) {
@@ -155,5 +161,6 @@ export function* astar(
     frontier: [],
     heuristic: { ...heuristicData },
     narration: `No path found! ${closedSet.length} nodes explored — destination unreachable`,
+    meta: { operations },
   }
 }

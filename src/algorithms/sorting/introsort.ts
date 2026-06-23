@@ -1,4 +1,4 @@
-import type { SortingFrame } from '../../types'
+import type { SortingFrame, HighlightType } from '../../types'
 
 function* insertionSort(
   arr: number[],
@@ -131,6 +131,7 @@ function* partition(
   yield {
     data: [...arr],
     highlights: [high],
+    highlightTypes: ['pivot'],
     narration: `Partition: pivot = ${pivot} at [${high}]`,
     meta: { comparisons: comparisons.value, swaps: swaps.value },
   }
@@ -142,6 +143,7 @@ function* partition(
     yield {
       data: [...arr],
       highlights: [j, high],
+      highlightTypes: ['compare', 'pivot'],
       narration: `Partition: comparing ${arr[j]} at [${j}] with pivot ${pivot}`,
       meta: { comparisons: comparisons.value, swaps: swaps.value },
     }
@@ -153,6 +155,7 @@ function* partition(
         yield {
           data: [...arr],
           highlights: [i, j],
+          highlightTypes: ['swap', 'swap'],
           narration: `Partition: swapped ${arr[i]} at [${i}] with ${arr[j]} at [${j}]`,
           meta: { comparisons: comparisons.value, swaps: swaps.value },
         }
@@ -169,6 +172,7 @@ function* partition(
   yield {
     data: [...arr],
     highlights: [pivotPos],
+    highlightTypes: ['pivot'],
     narration: `Partition: placed pivot ${arr[pivotPos]} at correct position [${pivotPos}]`,
     meta: { comparisons: comparisons.value, swaps: swaps.value },
   }

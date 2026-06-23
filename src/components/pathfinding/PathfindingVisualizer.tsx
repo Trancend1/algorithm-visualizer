@@ -122,7 +122,7 @@ export function PathfindingVisualizer() {
     return {
       visited: frame.visited.length,
       pathLength: frame.path?.length ?? 0,
-      operations: frame.visited.length + frame.frontier.length,
+      operations: frame.meta?.operations ?? 0,
     }
   }, [])
 

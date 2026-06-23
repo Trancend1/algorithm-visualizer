@@ -1,5 +1,14 @@
 import type { GraphFrame, GraphNode, GraphEdge } from '../../types'
 
+function mstNodeIds(mst: GraphEdge[]): number[] {
+  const ids = new Set<number>()
+  for (const e of mst) {
+    ids.add(e.from)
+    ids.add(e.to)
+  }
+  return Array.from(ids)
+}
+
 export function* kruskal(nodes: GraphNode[], edges: GraphEdge[]): Generator<GraphFrame> {
   const sortedEdges = [...edges].sort((a, b) => a.weight - b.weight)
   const parent = new Map<number, number>()
@@ -55,7 +64,7 @@ export function* kruskal(nodes: GraphNode[], edges: GraphEdge[]): Generator<Grap
       edges,
       visited: [...visited],
       current: e.from,
-      path: mst.map(me => me.from),
+      path: mstNodeIds(mst),
       narration: `Checking edge ${e.from} → ${e.to} (weight ${e.weight}).`,
       meta: { comparisons: 0, operations: ops },
     }
@@ -70,7 +79,7 @@ export function* kruskal(nodes: GraphNode[], edges: GraphEdge[]): Generator<Grap
         edges,
         visited: [...visited],
         current: e.to,
-        path: mst.map(me => me.from),
+        path: mstNodeIds(mst),
         narration: `Added edge ${e.from} → ${e.to} (weight ${e.weight}) to MST. Total edges: ${mst.length}.`,
         meta: { comparisons: 0, operations: ops },
       }
@@ -82,7 +91,7 @@ export function* kruskal(nodes: GraphNode[], edges: GraphEdge[]): Generator<Grap
           edges,
           visited: [...visited],
           current: null,
-          path: mst.map(me => me.from),
+          path: mstNodeIds(mst),
           narration: `Kruskal complete! MST found with ${mst.length} edges. Total weight: ${totalWeight}.`,
           meta: { comparisons: 0, operations: ops },
         }
@@ -94,7 +103,7 @@ export function* kruskal(nodes: GraphNode[], edges: GraphEdge[]): Generator<Grap
         edges,
         visited: [...visited],
         current: null,
-        path: mst.map(me => me.from),
+        path: mstNodeIds(mst),
         narration: `Skipped edge ${e.from} → ${e.to} — would create a cycle.`,
         meta: { comparisons: 0, operations: ops },
       }
@@ -106,7 +115,7 @@ export function* kruskal(nodes: GraphNode[], edges: GraphEdge[]): Generator<Grap
     edges,
     visited: [...visited],
     current: null,
-    path: mst.map(me => me.from),
+    path: mstNodeIds(mst),
     narration: `Kruskal complete! MST has ${mst.length} edges.`,
     meta: { comparisons: 0, operations: ops },
   }

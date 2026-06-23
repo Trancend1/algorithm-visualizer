@@ -3,6 +3,7 @@ import { quicksort } from "../algorithms/sorting/quicksort";
 import { mergeSort } from "../algorithms/sorting/mergesort";
 import { heapsort } from "../algorithms/sorting/heapsort";
 import { radixsort } from "../algorithms/sorting/radixsort";
+import { bubblesort } from "../algorithms/sorting/bubblesort";
 import type { SortingFrame } from "../types";
 type Sorter = (arr: number[]) => Generator<SortingFrame>;
 function collect(sorter: Sorter, input: number[]): SortingFrame[] {
@@ -106,6 +107,37 @@ const frame = lastFrame(fn, input);
     expect(frame.highlights).toEqual([0, 1, 2, 3, 4]);
   });
 });
+describe("Quicksort highlight types", () => {
+  it("pivot frame has highlightTypes=['pivot']", () => {
+    const frames = collect(quicksort, [3, 1, 4, 1, 5]);
+    const pivotFrames = frames.filter(f =>
+      f.highlightTypes?.includes('pivot')
+    );
+    expect(pivotFrames.length).toBeGreaterThan(0);
+    for (const pf of pivotFrames) {
+      for (const ht of pf.highlightTypes!) {
+        expect(['pivot', 'compare', 'swap']).toContain(ht);
+      }
+    }
+  });
+
+  it("compare frame has correct highlightTypes length", () => {
+    const frames = collect(quicksort, [5, 3, 2, 8, 1]);
+    for (const f of frames) {
+      if (f.highlightTypes) {
+        expect(f.highlightTypes.length).toBe(f.highlights.length);
+      }
+    }
+  });
+
+  it("non-pivot algorithms have no highlightTypes", () => {
+    const bubbleFrames = collect(bubblesort, [3, 1, 4, 1, 5]);
+    for (const f of bubbleFrames) {
+      expect(f.highlightTypes).toBeUndefined();
+    }
+  });
+});
+
 describe("Generator frame consistency", () => {
   it("all algorithms produce sorted output for same random seed", () => {
     const input = [42, 17, 8, 99, 3, 56, 23, 11, 34, 77];
@@ -133,6 +165,23 @@ correctly`).toBe(
     const input = Array.from({ length: n }, (_, i) => n - i);
     const frame = lastFrame(radixsort, input);
     expect(isSorted(frame.data)).toBe(true);
+  });
+
+  it("radix sort handles negative numbers", () => {
+    const frame = lastFrame(radixsort, [-5, 3, -1, 0, 2, -4]);
+    expect(frame.data).toEqual([-5, -4, -1, 0, 2, 3]);
+  });
+
+  it("radix sort handles all negative numbers", () => {
+    const frame = lastFrame(radixsort, [-3, -1, -7, -2, -5]);
+    expect(isSorted(frame.data)).toBe(true);
+    expect(frame.data).toEqual([-7, -5, -3, -2, -1]);
+  });
+
+  it("radix sort handles mixed negative and zero", () => {
+    const frame = lastFrame(radixsort, [-100, 0, 50, -200, 30]);
+    expect(isSorted(frame.data)).toBe(true);
+    expect(frame.data).toEqual([-200, -100, 0, 30, 50]);
   });
 
   it("every frame has valid highlights indices", () => {

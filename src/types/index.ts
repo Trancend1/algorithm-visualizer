@@ -1,11 +1,15 @@
+export type HighlightType = 'compare' | 'swap' | 'pivot' | 'sorted';
+
 export interface Frame<T> {
   data: T[];
   highlights: number[];
   narration: string;
+  highlightTypes?: HighlightType[];
   meta?: {
     comparisons: number;
     swaps: number;
     visits?: number;
+    assignments?: number;
   };
 }
 export type SortingFrame = Frame<number>;
@@ -227,6 +231,7 @@ export interface PathfindingFrame {
   path?: string[];
   narration: string;
   heuristic?: Record<string, { g: number; h: number; f: number }>;
+  meta?: { operations: number };
 }
 export type PathAlgorithmType = "dijkstra" | "astar" | "bfsgrid";
 export interface PathAlgoConfig {

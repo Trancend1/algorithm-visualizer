@@ -5,13 +5,14 @@ export function* shellsort(arr: number[]): Generator<SortingFrame> {
   const n = array.length
   let comparisons = 0
   let swaps = 0
+  let assignments = 0
 
   if (n <= 1) {
     yield {
       data: [...array],
       highlights: [],
       narration: n === 0 ? 'Empty array.' : 'Single element — already sorted.',
-      meta: { comparisons: 0, swaps: 0 }
+      meta: { comparisons: 0, swaps: 0, assignments: 0 }
     }
     return
   }
@@ -36,17 +37,17 @@ export function* shellsort(arr: number[]): Generator<SortingFrame> {
           data: [...array],
           highlights: [j, j - gap],
           narration: `Comparing ${temp} with ${array[j - gap]} at [${j - gap}] (gap=${gap}).`,
-          meta: { comparisons, swaps }
+          meta: { comparisons, swaps, assignments }
         }
 
         if (array[j - gap] > temp) {
           array[j] = array[j - gap]
-          swaps++
+          assignments++
           yield {
             data: [...array],
             highlights: [j],
             narration: `Shifted ${array[j]} from [${j - gap}] to [${j}] (gap=${gap}).`,
-            meta: { comparisons, swaps }
+            meta: { comparisons, swaps, assignments }
           }
           j -= gap
         } else {
@@ -55,12 +56,12 @@ export function* shellsort(arr: number[]): Generator<SortingFrame> {
       }
 
       array[j] = temp
-      swaps++
+      assignments++
       yield {
         data: [...array],
         highlights: [j],
         narration: `Placed ${temp} at [${j}] (gap=${gap}).`,
-        meta: { comparisons, swaps }
+        meta: { comparisons, swaps, assignments }
       }
     }
   }
@@ -69,6 +70,6 @@ export function* shellsort(arr: number[]): Generator<SortingFrame> {
     data: [...array],
     highlights: Array.from({ length: n }, (_, i) => i),
     narration: 'Shell Sort complete! Array sorted in ascending order.',
-    meta: { comparisons, swaps }
+    meta: { comparisons, swaps, assignments }
   }
 }

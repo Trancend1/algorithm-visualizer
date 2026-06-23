@@ -115,7 +115,23 @@ export function SortingVisualizer({
 
   const config = ALGORITHM_CONFIGS[algorithm as AlgorithmType]
 
-  const isPlaying = playback === 'playing'
+function MetricBox({ label, value }: { label: string; value: number }) {
+  return (
+    <div style={{
+      background: 'var(--code-bg)', borderRadius: 'var(--radius-sm)',
+      padding: '6px 8px', textAlign: 'center',
+    }}>
+      <div style={{ fontSize: 9, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text)', opacity: 0.5, marginBottom: 2 }}>
+        {label}
+      </div>
+      <div style={{ fontSize: 16, fontWeight: 700, fontFamily: 'var(--mono)', color: 'var(--text-h)', fontVariantNumeric: 'tabular-nums' }}>
+        {value.toLocaleString()}
+      </div>
+    </div>
+  )
+}
+
+const isPlaying = playback === 'playing'
   const sidebar = (
     <ExplanationPanel
       narration={currentState?.narration ?? 'Select input and press Play to visualize.'}
@@ -256,6 +272,21 @@ export function SortingVisualizer({
             space: config?.complexity.space ?? '-',
           }}
         />
+
+        <div style={{
+          background: 'var(--bg-card)', borderRadius: 'var(--radius-lg)',
+          padding: '12px 16px', border: '1px solid var(--border-light)',
+          display: 'flex', flexDirection: 'column', gap: 8,
+        }}>
+          <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text)', opacity: 0.6 }}>
+            Runtime Metrics
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+            <MetricBox label="Comparisons" value={currentState?.meta?.comparisons ?? 0} />
+            <MetricBox label="Swaps" value={currentState?.meta?.swaps ?? 0} />
+            <MetricBox label="Assignments" value={currentState?.meta?.assignments ?? currentState?.meta?.swaps ?? 0} />
+          </div>
+        </div>
 
         {isMobile && (
           <BottomSheet label="Explanation & Info">{sidebar}</BottomSheet>

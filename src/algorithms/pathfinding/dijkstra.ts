@@ -31,6 +31,7 @@ export function* dijkstra(
       visited: [],
       frontier: [],
       narration: 'No path found! Start or destination is blocked by a wall',
+      meta: { operations: 0 },
     }
     return
   }
@@ -47,6 +48,7 @@ export function* dijkstra(
   const visited: string[] = []
 
   dist.set(startKey, 0)
+  let operations = 0
 
   yield {
     grid: cloneGrid(cellGrid),
@@ -54,12 +56,14 @@ export function* dijkstra(
     frontier: [startKey],
     current: startKey,
     narration: `Starting Dijkstra from (${startRow}, ${startCol}) to (${endRow}, ${endCol})`,
+    meta: { operations },
   }
 
   while (unvisited.length > 0) {
     unvisited.sort((a, b) => (dist.get(a) ?? Infinity) - (dist.get(b) ?? Infinity))
     const currentKey = unvisited.shift()!
     visited.push(currentKey)
+    operations++
 
     const [cr, cc] = parseKey(currentKey)
     if (cr !== startRow || cc !== startCol) {
@@ -87,6 +91,7 @@ export function* dijkstra(
         current: currentKey,
         path,
         narration: `Reached destination! Path length: ${pathLen} steps, ${visited.length} nodes explored`,
+        meta: { operations },
       }
       return
     }
@@ -98,6 +103,7 @@ export function* dijkstra(
       frontier: [...unvisited],
       current: currentKey,
       narration: `Exploring (${cr}, ${cc}) — distance from start: ${currentDist}`,
+      meta: { operations },
     }
 
     for (const [dr, dc] of DIRS) {
@@ -130,5 +136,6 @@ export function* dijkstra(
     visited: [...visited],
     frontier: [],
     narration: `No path found! ${visited.length} nodes explored — destination unreachable`,
+    meta: { operations },
   }
 }

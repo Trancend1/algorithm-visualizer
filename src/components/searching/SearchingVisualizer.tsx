@@ -61,7 +61,41 @@ onPause={pause}
 onStepForward={stepForward}
 onStepBackward={stepBackward}
 onReset={jumpToStart}
-onSpeedChange={setSpeed} /> {isMobile && ( <BottomSheet
+    onSpeedChange={setSpeed} />
+        <div style={{
+          background: 'var(--bg-card)', borderRadius: 'var(--radius-lg)',
+          padding: '12px 16px', border: '1px solid var(--border-light)',
+          display: 'flex', flexDirection: 'column', gap: 8,
+        }}>
+          <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text)', opacity: 0.6 }}>
+            Metrics
+          </div>
+          <div style={{ display: 'flex', gap: 6, justifyContent: 'center' }}>
+            <div style={{
+              background: 'var(--code-bg)', borderRadius: 'var(--radius-sm)',
+              padding: '6px 14px', textAlign: 'center', flex: 1,
+            }}>
+              <div style={{ fontSize: 9, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text)', opacity: 0.5, marginBottom: 2 }}>
+                Comparisons
+              </div>
+              <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'var(--mono)', color: 'var(--text-h)', fontVariantNumeric: 'tabular-nums' }}>
+                {currentState?.meta?.comparisons ?? 0}
+              </div>
+            </div>
+            <div style={{
+              background: 'var(--code-bg)', borderRadius: 'var(--radius-sm)',
+              padding: '6px 14px', textAlign: 'center', flex: 1,
+            }}>
+              <div style={{ fontSize: 9, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text)', opacity: 0.5, marginBottom: 2 }}>
+                Found
+              </div>
+              <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'var(--mono)', color: currentState?.found ? '#10b981' : 'var(--text)', fontVariantNumeric: 'tabular-nums' }}>
+                {currentState?.found ? 'Yes' : '-'}
+              </div>
+            </div>
+          </div>
+        </div>
+        {isMobile && ( <BottomSheet
 label="Explanation & Info"> <ExplanationPanel
 narration={currentState?.narration ?? 'Set target and press Play.'}
 algoLabel={config.label}

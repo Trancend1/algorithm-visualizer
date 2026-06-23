@@ -1,5 +1,27 @@
 import type { GraphFrame, GraphNode, GraphEdge } from '../../types'
 
+function reconstructPath(
+  next: (number | null)[][],
+  nodeIds: number[],
+  fromId: number,
+  toId: number,
+): number[] | null {
+  const i = nodeIds.indexOf(fromId)
+  const j = nodeIds.indexOf(toId)
+  if (i === -1 || j === -1) return null
+  if (next[i][j] === null) return null
+
+  const path: number[] = [fromId]
+  while (fromId !== toId) {
+    const ci = nodeIds.indexOf(fromId)
+    if (ci === -1) return null
+    fromId = next[ci][j] as number
+    path.push(fromId)
+    if (path.length > nodeIds.length + 1) return null
+  }
+  return path
+}
+
 export function* floydwarshall(nodes: GraphNode[], edges: GraphEdge[]): Generator<GraphFrame> {
   const n = nodes.length
   const nodeIds = nodes.map(n => n.id)
@@ -64,13 +86,35 @@ export function* floydwarshall(nodes: GraphNode[], edges: GraphEdge[]): Generato
     }
   }
 
+  let examplePath: number[] | null = null
+  let exampleDist = -1
+  let exampleFrom = -1
+  let exampleTo = -1
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      if (i !== j && dist[i][j] < Infinity && dist[i][j] > exampleDist) {
+        const p = reconstructPath(next, nodeIds, nodeIds[i], nodeIds[j])
+        if (p && p.length > 1) {
+          exampleDist = dist[i][j]
+          exampleFrom = nodeIds[i]
+          exampleTo = nodeIds[j]
+          examplePath = p
+        }
+      }
+    }
+  }
+
+  const pathLabel = examplePath
+    ? ` Example shortest path: ${examplePath.join(' → ')} (dist=${exampleDist}).`
+    : ''
+
   yield {
     nodes,
     edges,
     visited,
     current: null,
-    path: visited,
-    narration: `All-pairs shortest paths computed in ${comparisons} comparisons.`,
+    path: examplePath,
+    narration: `All-pairs shortest paths computed in ${comparisons} comparisons.${pathLabel}`,
     meta: { comparisons, operations: n }
   }
 }

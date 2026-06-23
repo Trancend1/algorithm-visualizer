@@ -13,9 +13,11 @@ export function* bfs(nodes: GraphNode[], edges: GraphEdge[], startId: number): G
 
   let ops = 0
 
+  const cloneNodes = () => nodes.map(n => ({ ...n }))
+
   yield {
-    nodes,
-    edges,
+    nodes: cloneNodes(),
+    edges: edges.map(e => ({ ...e })),
     visited: [],
     current: null,
     path: null,
@@ -31,8 +33,8 @@ export function* bfs(nodes: GraphNode[], edges: GraphEdge[], startId: number): G
     ops++
 
     yield {
-      nodes,
-      edges,
+      nodes: cloneNodes(),
+      edges: edges.map(e => ({ ...e })),
       visited: [...visited],
       current,
       path: null,
@@ -46,8 +48,8 @@ export function* bfs(nodes: GraphNode[], edges: GraphEdge[], startId: number): G
         queue.push(neighbor)
 
         yield {
-          nodes,
-          edges,
+          nodes: cloneNodes(),
+          edges: edges.map(e => ({ ...e })),
           visited: [...visited],
           current: neighbor,
           path: null,
@@ -59,8 +61,8 @@ export function* bfs(nodes: GraphNode[], edges: GraphEdge[], startId: number): G
   }
 
   yield {
-    nodes,
-    edges,
+    nodes: cloneNodes(),
+    edges: edges.map(e => ({ ...e })),
     visited: [...visited],
     current: null,
     path: null,
